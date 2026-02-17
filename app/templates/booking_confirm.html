@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body text-center">
+        <h1 class="h5 mb-3">予約が確定しました</h1>
+
+        <div class="p-3 bg-body-tertiary rounded mb-3 text-start">
+          <div class="mb-1"><span class="text-muted">日時:</span> {{ appt.slot.start_at }} - {{ appt.slot.end_at }}</div>
+          <div class="mb-1"><span class="text-muted">顧客:</span> {{ appt.client.name }}</div>
+          <div class="mb-1"><span class="text-muted">指名:</span> {{ "あり" if appt.is_nominated else "なし" }}</div>
+          <div><span class="text-muted">デポジット:</span> ¥{{ appt.deposit_amount }}（{{ appt.deposit_status }}）</div>
+        </div>
+
+        <a class="btn btn-primary w-100" href="/">OK</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

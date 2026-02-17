@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h5 mb-3">指名予約：デポジット支払い</h1>
+
+        <div class="p-3 bg-body-tertiary rounded mb-3">
+          <div class="fw-semibold">デポジット: ¥{{ appt.deposit_amount }}</div>
+          <div class="small text-muted">カード決済後に予約が確定します。</div>
+        </div>
+
+        {% if not publishable_key or not client_secret %}
+          <div class="alert alert-warning">
+            Stripeキー未設定のため、Elements決済画面を表示できません。
+            config.py / .env に STRIPE_SECRET_KEY と STRIPE_PUBLISHABLE_KEY を設定してください。
+          </div>
+          <a class="btn btn-primary w-100" href="{{ url_for('public.booking_confirm', appointment_id=appt.id) }}">
+            戻る
+          </a>
+        {% else %}
+          <form id="payment-form">
+            <div id="payment-element" class="mb-3"></div>
+            <button id="submit" class="btn btn-primary w-100">
+              支払う
+            </button>
+            <div id="error-message" class="text-danger small mt-2"></div>
+          </form>
+
+          <script src="https://js.stripe.com/v3/"></script>
+          <script>
+            const stripe = Stripe("{{ publishable_key }}");
+
+            const options = { clientSecret: "{{ client_secret }}" };
+            const elements = stripe.elements(options);
+
+            const paymentElement = elements.create("payment");
+            paymentElement.mount("#payment-element");
+
+            const form = document.getElementById("payment-form");
+            const submitBtn = document.getElementById("submit");
+            const errBox = document.getElementById("error-message");
+
+            form.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              submitBtn.disabled = true;
+              errBox.textContent = "";
+
+              const { error } = await stripe.confirmPayment({
+                elements,
+                confirmParams: {
+                  return_url: "{{ url_for('payments.pay_success', appointment_id=appt.id, _external=True) }}"
+                }
+              });
+
+              if (error) {
+                errBox.textContent = error.message || "決済に失敗しました";
+                submitBtn.disabled = false;
+              }
+            });
+          </script>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

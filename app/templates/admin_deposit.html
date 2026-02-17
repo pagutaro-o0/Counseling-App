@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 m-0">デポジット設定</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.clients') }}">顧客</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.slots') }}">空き枠</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.appointments') }}">予約一覧</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" name="enabled" {% if setting.enabled %}checked{% endif %}>
+            <label class="form-check-label">指名のときだけデポジットを有効にする</label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">デポジット金額（円）</label>
+            <input class="form-control" name="amount" value="{{ setting.amount }}" type="number" min="0" step="100">
+          </div>
+
+          <button class="btn btn-primary w-100">保存</button>
+        </form>
+
+        <div class="text-muted small mt-2">
+          返金ルールはMVPでは固定（後で拡張できます）。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

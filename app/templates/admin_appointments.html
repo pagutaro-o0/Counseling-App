@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 m-0">予約一覧</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.clients') }}">顧客</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.slots') }}">空き枠</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.deposit') }}">デポジット</a>
+  </div>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-6 col-md-3">
+    <label class="form-label small text-muted">ステータス</label>
+    <select class="form-select" name="status">
+      <option value="all" {% if status=="all" %}selected{% endif %}>すべて</option>
+      <option value="booked" {% if status=="booked" %}selected{% endif %}>booked（確定）</option>
+      <option value="tentative" {% if status=="tentative" %}selected{% endif %}>tentative（仮）</option>
+      <option value="cancelled" {% if status=="cancelled" %}selected{% endif %}>cancelled（取消）</option>
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label small text-muted">指名</label>
+    <select class="form-select" name="nominated">
+      <option value="all" {% if nominated=="all" %}selected{% endif %}>すべて</option>
+      <option value="yes" {% if nominated=="yes" %}selected{% endif %}>指名あり</option>
+      <option value="no" {% if nominated=="no" %}selected{% endif %}>指名なし</option>
+    </select>
+  </div>
+  <div class="col-12 col-md-3 d-flex align-items-end">
+    <button class="btn btn-primary w-100">絞り込む</button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>日時</th>
+            <th>顧客</th>
+            <th>指名</th>
+            <th>デポジット</th>
+            <th>予約状態</th>
+            <th>枠状態</th>
+            <th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appts %}
+          <tr>
+            <td class="small">
+              {{ a.slot.start_at }} - {{ a.slot.end_at }}
+              <div class="text-muted small">{{ "オンライン" if a.slot.mode=="online" else "対面" }}</div>
+            </td>
+            <td class="fw-semibold">{{ a.client.name }}</td>
+            <td>{{ "あり" if a.is_nominated else "なし" }}</td>
+            <td>
+              ¥{{ a.deposit_amount }}
+              <div class="text-muted small">{{ a.deposit_status }}</div>
+            </td>
+            <td>
+              <span class="badge text-bg-{{ 'success' if a.status=='booked' else ('warning' if a.status=='tentative' else 'secondary') }}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td>
+              <span class="badge text-bg-{{ 'success' if a.slot.status=='filled' else ('primary' if a.slot.status=='open' else 'secondary') }}">
+                {{ a.slot.status }}
+              </span>
+            </td>
+
+            <td class="text-end">
+              {% if a.status != "cancelled" %}
+                <form method="post"
+                      action="{{ url_for('admin.cancel_appointment', appointment_id=a.id) }}"
+                      onsubmit="return confirm('この予約をキャンセルします。枠は再募集(open)になります。よろしいですか？');">
+                  <button class="btn btn-sm btn-outline-danger">キャンセル</button>
+                </form>
+              {% else %}
+                <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-muted">予約がまだありません</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
